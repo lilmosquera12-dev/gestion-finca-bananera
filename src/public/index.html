@@ -3,128 +3,719 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgroControl · Gestión de Personal y Roles</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <title>AgroControl · FINCA OS</title>
+    <style>
+        :root {
+            --bg: #070d0a;
+            --card: #0e1914;
+            --card-2: #12211a;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f3f7f5;
+            --muted: #93a69d;
+            --green: #10b981;
+            --green-dark: #059669;
+            --amber: #f59e0b;
+            --red: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+        body {
+            background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.14), transparent 35%), var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 1280px; margin: 0 auto; }
+
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-icon {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            display: grid; place-items: center; font-size: 20px;
+        }
+        .brand h1 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
+        .badge {
+            font-size: 11px; padding: 2px 8px; border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        .stats-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .stat-pill {
+            background: var(--card-2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 8px 12px; font-size: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .stat-pill strong { color: #34d399; font-size: 14px; }
+
+        .btn {
+            border: none; border-radius: 10px; padding: 10px 14px;
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            transition: opacity 0.15s ease, transform 0.1s ease;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn:active { transform: scale(0.99); }
+        .btn-primary { background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; }
+        .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+        .btn-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+        .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
+
+        .col-stack { display: flex; flex-direction: column; gap: 20px; }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .card-title-group { display: flex; align-items: center; gap: 12px; }
+        .icon-box {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: grid; place-items: center; font-size: 16px;
+            background: rgba(16, 185, 129, 0.14);
+        }
+        .icon-box.amber { background: rgba(245, 158, 11, 0.14); }
+        .card h3 { font-size: 16px; }
+        .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .full { grid-column: 1 / -1; }
+        label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+        input, select {
+            width: 100%; background: var(--bg); color: var(--text);
+            border: 1px solid var(--border); border-radius: 10px;
+            padding: 10px 12px; font-size: 13px;
+        }
+
+        .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+        .status-box {
+            margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+            font-size: 12px; background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25); color: #a7f3d0;
+            display: none;
+        }
+        .status-box.error {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.35); color: #fca5a5;
+        }
+
+        .rol-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; max-height: 280px; overflow-y: auto; }
+        .rol-item {
+            background: var(--card-2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 8px 12px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
+        }
+
+        .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+        @media (max-width: 720px) { .filters { grid-template-columns: 1fr 1fr; } }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-size: 12px; font-weight: 600; }
+        .actions-cell { display: flex; flex-wrap: wrap; gap: 6px; }
+        .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+
+        .login-overlay {
+            position: fixed; inset: 0; background: rgba(5, 10, 8, 0.92);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; z-index: 9999;
+        }
+        .login-card {
+            width: 100%; max-width: 400px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+        }
+        .login-card h2 { font-size: 20px; margin-bottom: 6px; }
+        .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    </style>
 </head>
 <body>
-    <header class="topbar">
-        <div class="topbar-content">
+    <div id="loginOverlay" class="login-overlay">
+        <form id="accesoSistemaForm" class="login-card">
+            <h2>Acceso AgroControl</h2>
+            <p>Ingresa tu número de documento registrado o la clave de administrador (<strong>admin123</strong>).</p>
+            <label for="usuarioAcceso">Documento o clave</label>
+            <input type="text" id="usuarioAcceso" placeholder="Ej. 1027964329 o admin123" required style="margin-bottom: 12px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Ingresar al Sistema</button>
+            <div id="loginErrorMsg" class="status-box error" style="margin-top: 12px;"></div>
+        </form>
+    </div>
+
+    <div class="container">
+        <header class="topbar">
             <div class="brand">
                 <div class="brand-icon">🌱</div>
                 <div>
-                    <div class="brand-row">
-                        <h1>AgroControl</h1>
-                        <span class="version-pill">FINCA OS</span>
-                    </div>
+                    <h1>AgroControl <span class="badge">FINCA OS</span></h1>
                     <p>Sistema Inteligente de Trabajadores, Cargos y Acceso</p>
                 </div>
             </div>
-            <div class="topbar-right">
-                <div class="kpi-chip">
-                    <span class="kpi-label">Roles Activos</span>
-                    <span class="kpi-value" id="statRoles">0</span>
-                </div>
-                <div class="badge-status">
-                    <span class="pulse-dot"></span>
-                    Sistema Activo
-                </div>
+            <div class="stats-bar">
+                <div class="stat-pill">Total Personal <strong id="statTotal">0</strong></div>
+                <div class="stat-pill">Activos <strong id="statActivos">0</strong></div>
+                <div class="stat-pill">Roles <strong id="statRoles">0</strong></div>
+                <div class="stat-pill">Turnos <strong id="statTurnos">0</strong></div>
+                <button type="button" id="btnExportarCSV" class="btn btn-secondary">Exportar CSV</button>
+                <button type="button" id="btnCerrarSesion" class="btn btn-danger">Cerrar Sesión</button>
             </div>
-        </div>
-    </header>
+        </header>
 
-    <main class="dashboard">
-        <section class="col-side">
-            <article class="card card-accent-green">
-                <div class="card-header">
-                    <div class="icon-box green">🔑</div>
-                    <div>
-                        <h2>Ingreso de Personal</h2>
-                        <p class="subtitle">Verifica tu cargo y acceso al instante</p>
+        <main class="grid-main">
+            <div class="col-stack">
+                <section class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="icon-box">🪪</div>
+                            <div>
+                                <h3>Registro Rápido de Turno</h3>
+                                <p class="subtitle">Marca entrada o salida por documento</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <form id="loginForm">
-                    <div class="form-group">
-                        <label for="docLogin">Número de Documento</label>
-                        <input type="text" id="docLogin" placeholder="Ej. 1027964521" required>
+                    <label for="docTurno">Número de Documento</label>
+                    <input type="text" id="docTurno" placeholder="Ej. 1027964329">
+                    <div class="row-btns">
+                        <button type="button" id="btnEntrada" class="btn btn-primary">Registrar Entrada</button>
+                        <button type="button" id="btnSalida" class="btn btn-secondary">Registrar Salida</button>
                     </div>
-                    <button type="submit" class="btn btn-primary">
-                        <span>Entrar al Sistema</span>
-                        <span class="btn-arrow">→</span>
-                    </button>
-                </form>
-                <div id="resultadoLogin" class="status-banner" aria-live="polite"></div>
-            </article>
+                    <div id="turnoMsg" class="status-box"></div>
+                </section>
 
-            <article class="card card-accent-amber">
-                <div class="card-header">
-                    <div class="icon-box amber">🏷️</div>
-                    <div>
-                        <h3>Configuración de Roles</h3>
-                        <p class="subtitle">Crea nuevos cargos operativos para la finca</p>
+                <section class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="icon-box">🏷️</div>
+                            <div>
+                                <h3>Configuración de Roles</h3>
+                                <p class="subtitle">Crea o elimina cargos operativos de la finca</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <form id="rolForm">
-                    <div class="form-group">
+                    <form id="rolForm">
                         <label for="nombreRol">Nombre del Rol / Cargo</label>
                         <input type="text" id="nombreRol" placeholder="Ej. Mayordomo, Capataz, Operario..." required>
-                    </div>
-                    <button type="submit" class="btn btn-secondary">
-                        <span>+ Guardar Rol</span>
-                    </button>
-                </form>
-                <div id="resultadoRol" class="status-banner" aria-live="polite"></div>
-            </article>
-        </section>
-
-        <section class="card card-main card-accent-blue">
-            <div class="card-header">
-                <div class="icon-box blue">👷</div>
-                <div>
-                    <h2>Registro de Trabajadores</h2>
-                    <p class="subtitle">Completa los datos para dar de alta a un colaborador</p>
-                </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">+ Guardar Rol</button>
+                    </form>
+                    <div id="rolMsg" class="status-box"></div>
+                    <div id="listaRolesEliminar" class="rol-list"></div>
+                </section>
             </div>
-            <form id="trabajadorForm">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="documento">Documento de Identidad</label>
-                        <input type="text" id="documento" placeholder="Número de cédula" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="telefono">Teléfono de Contacto</label>
-                        <input type="text" id="telefono" placeholder="Ej. 300 123 4567" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="nombres">Nombres</label>
-                        <input type="text" id="nombres" placeholder="Nombres del trabajador" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="apellidos">Apellidos</label>
-                        <input type="text" id="apellidos" placeholder="Apellidos del trabajador" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="rolSelect">Cargo / Rol Asignado</label>
-                        <select id="rolSelect" required>
-                            <option value="">Selecciona el Rol...</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="fecha">Fecha de Ingreso</label>
-                        <input type="date" id="fecha" required>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary btn-large">
-                    <span>Registrar Trabajador</span>
-                    <span class="btn-arrow">✦</span>
-                </button>
-                <p id="mensaje" aria-live="polite"></p>
-            </form>
-        </section>
-    </main>
 
-    <script src="script.js"></script>
+            <div class="col-stack">
+                <section class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="icon-box">👷</div>
+                            <div>
+                                <h3>Registrar Trabajador</h3>
+                                <p class="subtitle">Asigna documento, cargo, lote y estado</p>
+                            </div>
+                        </div>
+                    </div>
+                    <form id="trabajadorForm" class="form-grid">
+                        <div>
+                            <label for="documento">Documento</label>
+                            <input type="text" id="documento" required>
+                        </div>
+                        <div>
+                            <label for="telefono">Teléfono</label>
+                            <input type="text" id="telefono" required>
+                        </div>
+                        <div>
+                            <label for="nombres">Nombres</label>
+                            <input type="text" id="nombres" required>
+                        </div>
+                        <div>
+                            <label for="apellidos">Apellidos</label>
+                            <input type="text" id="apellidos" required>
+                        </div>
+                        <div>
+                            <label for="fk_rol">Cargo / Rol Asignado</label>
+                            <select id="fk_rol" required>
+                                <option value="">Selecciona el Rol...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="fecha">Fecha de Ingreso</label>
+                            <input type="date" id="fecha" required>
+                        </div>
+                        <div>
+                            <label for="lote">Lote / Sector</label>
+                            <input type="text" id="lote" value="General">
+                        </div>
+                        <div>
+                            <label for="estado">Estado</label>
+                            <select id="estado">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                        <div class="full">
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Registrar Trabajador</button>
+                        </div>
+                    </form>
+                    <div id="trabajadorMsg" class="status-box"></div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="icon-box">📋</div>
+                            <div>
+                                <h3>Personal Registrado</h3>
+                                <p class="subtitle">Consulta y gestiona trabajadores y turnos</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <input type="text" id="filtroBuscar" placeholder="Buscar documento o nombre...">
+                        <select id="filtroEstado">
+                            <option value="">Todos los estados</option>
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                        <select id="filtroCargo">
+                            <option value="">Todos los cargos</option>
+                        </select>
+                        <input type="text" id="filtroLote" placeholder="Filtrar por lote...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Trabajador</th>
+                                    <th>Cargo</th>
+                                    <th>Lote</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaTrabajadoresBody">
+                                <tr><td colspan="5">Cargando personal...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="icon-box amber">🕒</div>
+                            <div>
+                                <h3>Historial de Asistencias</h3>
+                                <p class="subtitle">Fecha, hora de entrada y hora de salida por trabajador</p>
+                            </div>
+                        </div>
+                        <button type="button" id="btnReiniciarAsistencias" class="btn btn-amber">Reiniciar Asistencias</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Trabajador / Doc</th>
+                                    <th>Fecha</th>
+                                    <th>Hora Entrada</th>
+                                    <th>Hora Salida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAsistenciasBody">
+                                <tr><td colspan="4">Cargando asistencias...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            const overlay = document.getElementById('loginOverlay');
+            const accesoForm = document.getElementById('accesoSistemaForm');
+            const loginErrorMsg = document.getElementById('loginErrorMsg');
+            const btnCerrarSesion = document.getElementById('btnCerrarSesion');
+
+            let trabajadoresCache = [];
+            let asistenciasCache = [];
+
+            function mostrarMsg(id, texto, esError = false) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = texto;
+                el.className = esError ? 'status-box error' : 'status-box';
+                el.style.display = 'block';
+            }
+
+            function verificarSesionActiva() {
+                if (!overlay) return;
+                const sesion = localStorage.getItem('agrocontrol_sesion');
+                overlay.style.display = sesion ? 'none' : 'flex';
+            }
+
+            if (accesoForm) {
+                accesoForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    loginErrorMsg.style.display = 'none';
+                    const valor = document.getElementById('usuarioAcceso').value.trim();
+                    if (!valor) return;
+
+                    if (valor === 'admin123') {
+                        localStorage.setItem('agrocontrol_sesion', JSON.stringify({ usuario: 'Administrador' }));
+                        verificarSesionActiva();
+                        return;
+                    }
+
+                    try {
+                        const res = await fetch('/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ documento: valor })
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            localStorage.setItem('agrocontrol_sesion', JSON.stringify({ usuario: data.nombre || valor }));
+                            verificarSesionActiva();
+                        } else {
+                            mostrarMsg('loginErrorMsg', data.message || 'Acceso denegado. Usa un documento registrado o admin123.', true);
+                        }
+                    } catch {
+                        mostrarMsg('loginErrorMsg', 'Error conectando con el servidor.', true);
+                    }
+                });
+            }
+
+            if (btnCerrarSesion) {
+                btnCerrarSesion.addEventListener('click', () => {
+                    localStorage.removeItem('agrocontrol_sesion');
+                    const inputAcceso = document.getElementById('usuarioAcceso');
+                    if (inputAcceso) inputAcceso.value = '';
+                    verificarSesionActiva();
+                });
+            }
+
+            async function cargarRoles() {
+                const selectRol = document.getElementById('fk_rol');
+                const filtroCargo = document.getElementById('filtroCargo');
+                const contEliminar = document.getElementById('listaRolesEliminar');
+                const statRoles = document.getElementById('statRoles');
+
+                try {
+                    const res = await fetch('/roles');
+                    const json = await res.json();
+                    const roles = Array.isArray(json) ? json : (json.data || []);
+
+                    if (statRoles) statRoles.textContent = String(roles.length);
+
+                    if (selectRol) {
+                        selectRol.innerHTML = '<option value="">Selecciona el Rol...</option>' + roles.map(r => {
+                            const id = r.id_rol ?? r.id;
+                            const nombre = r.nombre_rol ?? r.nombre ?? 'Rol';
+                            return `<option value="${id}">${nombre}</option>`;
+                        }).join('');
+                    }
+
+                    if (filtroCargo) {
+                        const actual = filtroCargo.value;
+                        filtroCargo.innerHTML = '<option value="">Todos los cargos</option>' + roles.map(r => {
+                            const nombre = r.nombre_rol ?? r.nombre ?? '';
+                            return `<option value="${nombre}">${nombre}</option>`;
+                        }).join('');
+                        filtroCargo.value = actual;
+                    }
+
+                    if (contEliminar) {
+                        if (!roles.length) {
+                            contEliminar.innerHTML = '<div style="color:var(--muted);font-size:12px;">No hay roles creados.</div>';
+                            return;
+                        }
+                        contEliminar.innerHTML = '';
+                        roles.forEach((r) => {
+                            const idRol = r.id_rol ?? r.id;
+                            const nombre = r.nombre_rol ?? r.nombre ?? 'Rol';
+                            const div = document.createElement('div');
+                            div.className = 'rol-item';
+                            div.innerHTML = `<span>${nombre}</span><button type="button" class="btn btn-danger btn-sm">Eliminar</button>`;
+                            div.querySelector('button').addEventListener('click', async () => {
+                                try {
+                                    const resp = await fetch(`/roles/${encodeURIComponent(idRol)}`, { method: 'DELETE' });
+                                    const data = await resp.json();
+                                    mostrarMsg('rolMsg', data.message || (resp.ok ? 'Rol eliminado' : 'No se pudo eliminar'), !resp.ok);
+                                    await cargarRoles();
+                                } catch {
+                                    mostrarMsg('rolMsg', 'Error al intentar eliminar el rol', true);
+                                }
+                            });
+                            contEliminar.appendChild(div);
+                        });
+                    }
+                } catch {
+                    if (contEliminar) contEliminar.innerHTML = '<div style="color:#fca5a5;font-size:12px;">Error al cargar roles.</div>';
+                }
+            }
+
+            function renderTrabajadores() {
+                const tbody = document.getElementById('tablaTrabajadoresBody');
+                if (!tbody) return;
+
+                const q = (document.getElementById('filtroBuscar')?.value || '').trim().toLowerCase();
+                const est = document.getElementById('filtroEstado')?.value || '';
+                const cargo = document.getElementById('filtroCargo')?.value || '';
+                const lote = (document.getElementById('filtroLote')?.value || '').trim().toLowerCase();
+
+                const filtrados = trabajadoresCache.filter(t => {
+                    const texto = `${t.documento || ''} ${t.nombres || ''} ${t.apellidos || ''} ${t.nombre || ''}`.toLowerCase();
+                    if (q && !texto.includes(q)) return false;
+                    if (est && (t.estado || 'Activo') !== est) return false;
+                    if (cargo && (t.nombre_rol || '') !== cargo) return false;
+                    if (lote && !(t.lote || 'General').toLowerCase().includes(lote)) return false;
+                    return true;
+                });
+
+                if (!filtrados.length) {
+                    tbody.innerHTML = '<tr><td colspan="5">No hay trabajadores que coincidan.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = filtrados.map(t => {
+                    const nombreMostrar = t.nombre || `${t.documento} - ${t.nombres || ''} ${t.apellidos || ''}`.trim();
+                    const estadoActual = t.estado || 'Activo';
+                    return `
+                        <tr>
+                            <td>${nombreMostrar}</td>
+                            <td>${t.nombre_rol || 'Sin rol'}</td>
+                            <td>${t.lote || 'General'}</td>
+                            <td>${estadoActual}</td>
+                            <td class="actions-cell">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="window.marcarTurnoRapido('${t.documento}', 'Entrada')">Entrada</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="window.marcarTurnoRapido('${t.documento}', 'Salida')">Salida</button>
+                                <button type="button" class="btn btn-amber btn-sm" onclick="window.cambiarEstadoTrabajador(${t.id_trabajador}, '${estadoActual === 'Activo' ? 'Inactivo' : 'Activo'}')">
+                                    ${estadoActual === 'Activo' ? 'Marcar Inactivo' : 'Marcar Activo'}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            async function cargarTrabajadores() {
+                try {
+                    const res = await fetch('/trabajadores');
+                    const json = await res.json();
+                    trabajadoresCache = Array.isArray(json) ? json : (json.data || []);
+                    const total = trabajadoresCache.length;
+                    const activos = trabajadoresCache.filter(t => (t.estado || 'Activo') === 'Activo').length;
+                    const statTotal = document.getElementById('statTotal');
+                    const statActivos = document.getElementById('statActivos');
+                    if (statTotal) statTotal.textContent = String(total);
+                    if (statActivos) statActivos.textContent = String(activos);
+                    renderTrabajadores();
+                } catch {
+                    const tbody = document.getElementById('tablaTrabajadoresBody');
+                    if (tbody) tbody.innerHTML = '<tr><td colspan="5">Error al cargar personal.</td></tr>';
+                }
+            }
+
+            async function cargarAsistencias() {
+                const tbody = document.getElementById('tablaAsistenciasBody');
+                const statTurnos = document.getElementById('statTurnos');
+                if (!tbody) return;
+                try {
+                    const res = await fetch('/asistencias');
+                    const json = await res.json();
+                    asistenciasCache = Array.isArray(json) ? json : (json.data || []);
+                    if (statTurnos) statTurnos.textContent = String(asistenciasCache.length);
+
+                    if (!asistenciasCache.length) {
+                        tbody.innerHTML = '<tr><td colspan="4">Sin registros de asistencia.</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = asistenciasCache.map(item => {
+                        const persona = item.nombre_trabajador
+                            ? `${item.nombre_trabajador} (${item.documento})`
+                            : item.documento;
+                        const fecha = item.fecha_registro ? String(item.fecha_registro).slice(0, 10) : '-';
+                        const entrada = item.hora_entrada || '-';
+                        const salida = item.hora_salida || '-';
+                        return `
+                            <tr>
+                                <td>${persona}</td>
+                                <td>${fecha}</td>
+                                <td>${entrada}</td>
+                                <td>${salida}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } catch {
+                    tbody.innerHTML = '<tr><td colspan="4">Error al cargar asistencias.</td></tr>';
+                }
+            }
+
+            window.marcarTurnoRapido = async function (documento, tipo_registro) {
+                try {
+                    const res = await fetch('/turno', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ documento, tipo_registro })
+                    });
+                    const data = await res.json();
+                    mostrarMsg('turnoMsg', data.message || (res.ok ? `${tipo_registro} registrada` : 'No se pudo registrar'), !res.ok);
+                    await cargarAsistencias();
+                } catch {
+                    mostrarMsg('turnoMsg', 'Error conectando con el servidor', true);
+                }
+            };
+
+            window.cambiarEstadoTrabajador = async function (id, nuevoEstado) {
+                const t = trabajadoresCache.find(item => item.id_trabajador === id);
+                if (!t) return;
+                try {
+                    const res = await fetch(`/trabajadores/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            documento: t.documento,
+                            nombres: t.nombres,
+                            apellidos: t.apellidos,
+                            telefono: t.telefono,
+                            fecha: t.fecha,
+                            fk_rol: t.fk_rol,
+                            estado: nuevoEstado
+                        })
+                    });
+                    if (res.ok) await cargarTrabajadores();
+                } catch {}
+            };
+
+            document.getElementById('btnEntrada')?.addEventListener('click', () => {
+                const doc = document.getElementById('docTurno').value.trim();
+                if (!doc) return mostrarMsg('turnoMsg', 'Ingresa un número de documento', true);
+                window.marcarTurnoRapido(doc, 'Entrada');
+            });
+
+            document.getElementById('btnSalida')?.addEventListener('click', () => {
+                const doc = document.getElementById('docTurno').value.trim();
+                if (!doc) return mostrarMsg('turnoMsg', 'Ingresa un número de documento', true);
+                window.marcarTurnoRapido(doc, 'Salida');
+            });
+
+            document.getElementById('rolForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const nombre_rol = document.getElementById('nombreRol').value.trim();
+                if (!nombre_rol) return;
+                try {
+                    const res = await fetch('/nuevo-rol', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nombre_rol })
+                    });
+                    const data = await res.json();
+                    mostrarMsg('rolMsg', data.message || (res.ok ? 'Rol guardado' : 'Error al guardar rol'), !res.ok);
+                    if (res.ok) {
+                        document.getElementById('nombreRol').value = '';
+                        await cargarRoles();
+                    }
+                } catch {
+                    mostrarMsg('rolMsg', 'Error al guardar el rol', true);
+                }
+            });
+
+            document.getElementById('trabajadorForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const payload = {
+                    documento: document.getElementById('documento').value.trim(),
+                    telefono: document.getElementById('telefono').value.trim(),
+                    nombres: document.getElementById('nombres').value.trim(),
+                    apellidos: document.getElementById('apellidos').value.trim(),
+                    fk_rol: document.getElementById('fk_rol').value,
+                    fecha: document.getElementById('fecha').value,
+                    lote: document.getElementById('lote').value.trim() || 'General',
+                    estado: document.getElementById('estado').value || 'Activo'
+                };
+                try {
+                    const res = await fetch('/nuevo-trabajador', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    mostrarMsg('trabajadorMsg', data.message || (res.ok ? 'Trabajador registrado' : 'Error al registrar'), !res.ok);
+                    if (res.ok) {
+                        e.target.reset();
+                        document.getElementById('lote').value = 'General';
+                        await cargarTrabajadores();
+                    }
+                } catch {
+                    mostrarMsg('trabajadorMsg', 'Error al registrar trabajador', true);
+                }
+            });
+
+            document.getElementById('btnReiniciarAsistencias')?.addEventListener('click', async () => {
+                if (!confirm('¿Seguro que deseas reiniciar todo el historial de asistencias?')) return;
+                try {
+                    const res = await fetch('/asistencias', { method: 'DELETE' });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        await cargarAsistencias();
+                        mostrarMsg('turnoMsg', 'Historial de asistencias reiniciado');
+                    } else {
+                        mostrarMsg('turnoMsg', data.message || 'No se pudo reiniciar asistencias', true);
+                    }
+                } catch {
+                    mostrarMsg('turnoMsg', 'Error al reiniciar asistencias', true);
+                }
+            });
+
+            document.getElementById('btnExportarCSV')?.addEventListener('click', () => {
+                const lineas = ['Tipo;Documento;Trabajador;Cargo;Fecha;Hora Entrada;Hora Salida'];
+                asistenciasCache.forEach(a => {
+                    lineas.push(`Asistencia;${a.documento || ''};${a.nombre_trabajador || ''};${a.nombre_rol || ''};${a.fecha_registro || ''};${a.hora_entrada || ''};${a.hora_salida || ''}`);
+                });
+                const blob = new Blob([lineas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `agrocontrol_asistencias_${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            ['filtroBuscar', 'filtroEstado', 'filtroCargo', 'filtroLote'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', renderTrabajadores);
+                document.getElementById(id)?.addEventListener('change', renderTrabajadores);
+            });
+
+            verificarSesionActiva();
+            cargarRoles();
+            cargarTrabajadores();
+            cargarAsistencias();
+        })();
+    </script>
 </body>
 </html>
